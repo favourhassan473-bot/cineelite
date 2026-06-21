@@ -242,9 +242,11 @@ export default function MovieDetail({ movie, error }) {
   );
 }
 
-export async function getServerSideProps({ params }) {
+export async function getServerSideProps({ params, req }) {
   try {
-    const res = await fetch("http://localhost:3000/api/movies/" + params.id);
+    const protocol = req.headers["x-forwarded-proto"] || "http";
+    const base = protocol + "://" + req.headers.host;
+    const res = await fetch(base + "/api/movies/" + params.id);
     const movie = await res.json();
     if (!res.ok) return { props: { error: true } };
     return { props: { movie } };

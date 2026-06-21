@@ -30,9 +30,11 @@ export default function Home({ trending, popular, topRated }) {
   );
 }
 
-export async function getServerSideProps() {
+export async function getServerSideProps({ req }) {
   try {
-    const base = "http://localhost:3000";
+    const protocol = req.headers["x-forwarded-proto"] || "http";
+    const base = protocol + "://" + req.headers.host;
+
     const [t, p, r] = await Promise.all([
       fetch(base + "/api/movies/trending").then(res => res.json()),
       fetch(base + "/api/movies/popular").then(res => res.json()),
